@@ -50,6 +50,7 @@ data/raw/*.json
 data/processed/*.csv
 data/processed/*.parquet
 data/processed/*.json
+data/processed/*.pkl
 
 # Keep directory structure
 !data/raw/.gitkeep

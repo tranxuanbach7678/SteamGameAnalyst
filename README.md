@@ -88,7 +88,9 @@ SteamGameAnalyst/
 │   ├── preprocessing.py           # Feature engineering & row-count auditor
 │   └── visualization.py          # Academic charting styles & annotations
 ├── notebooks/
-│   └── final_project_steam_analysis.ipynb   # Unified master analysis notebook
+│   ├── 01_collection_exploration.ipynb   # Data collection, EDA & preprocessing
+│   ├── 02_analysis.ipynb                 # Research questions Q1–Q5 (Non-ML)
+│   └── 03_ml_question.ipynb              # ML question (Q6), summary & reflections
 └── slides.pdf                     # Presentation slides (add when completed)
 ```
 
@@ -125,9 +127,12 @@ Ensure that `games.csv` is present in either `data/` or `data/raw/`:
 ls -lh data/games.csv
 ```
 
-### Step 4: Launch the Jupyter Notebook
+### Step 4: Launch the Jupyter Notebooks
+Run the notebooks in order:
 ```bash
-jupyter notebook notebooks/final_project_steam_analysis.ipynb
+jupyter notebook notebooks/01_collection_exploration.ipynb
 ```
-Execute the cells in order from top to bottom. All auditing statements, visualizations, statistical tests, and ML evaluations will run reproducibly.
+1. `notebooks/01_collection_exploration.ipynb` — Loads raw data, runs EDA & saves `data/processed/steam_processed.pkl`.
+2. `notebooks/02_analysis.ipynb` — Executes Non-ML research questions Q1–Q5.
+3. `notebooks/03_ml_question.ipynb` — Executes ML pipeline (Q6), summary & reflections.
 
