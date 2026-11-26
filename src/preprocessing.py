@@ -23,14 +23,33 @@ def filter_with_audit(df: pd.DataFrame, condition: pd.Series, step_name: str) ->
     filtered_df = df[condition].copy()
     n_after = len(filtered_df)
     n_dropped = n_before - n_after
-    pct_dropped = (n_dropped / n_before * 100.0) if n_before > 0 else 0.0
 
     print(f"=== [DATA AUDIT] {step_name} ===")
+    if n_before == 0:
+        print("  ⚠️ DataFrame đầu vào rỗng (0 dòng), không có gì để lọc.\n")
+        return filtered_df
     print(f"  Rows before  : {n_before:,}")
     print(f"  Rows after   : {n_after:,}")
-    print(f"  Rows removed : {n_dropped:,} ({pct_dropped:.2f}%)")
-    print(f"  Rows retained: {(n_after / n_before * 100.0):.2f}%\n")
+    print(f"  Rows removed : {n_dropped:,} ({n_dropped / n_before * 100:.2f}%)")
+    print(f"  Rows retained: {n_after / n_before * 100:.2f}%")
+    if n_after == 0:
+        print("  ⚠️ CẢNH BÁO: bộ lọc loại bỏ toàn bộ dữ liệu!")
+    print()
     return filtered_df
+
+
+def drop_columns_with_audit(df: pd.DataFrame, cols: list, reason: str) -> pd.DataFrame:
+    """
+    Drops specified columns while auditing shape and missingness percentage.
+    """
+    cols = [c for c in cols if c in df.columns]
+    print(f"=== [DATA AUDIT] Drop cột: {reason} ===")
+    print(f"  Shape trước: {df.shape}")
+    for c in cols:
+        print(f"  - {c:<22} null {df[c].isna().mean()*100:6.2f}%")
+    out = df.drop(columns=cols)
+    print(f"  Shape sau  : {out.shape} (bỏ {len(cols)} cột)\n")
+    return out
 
 
 def parse_owner_midpoint(owner_series: pd.Series) -> pd.Series:

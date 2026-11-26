@@ -75,9 +75,9 @@ def load_steam_raw_data(data_path: str = None, nrows: int = None, low_memory: bo
         header=0,
         nrows=nrows,
         low_memory=low_memory,
-        encoding='utf-8',
-        on_bad_lines='skip'
+        encoding='utf-8'
     )
+    assert df['AppID'].notna().all(), "AppID thiếu: file có thể lệch cột"
     print(f"Successfully loaded {len(df):,} rows and {df.shape[1]} columns.")
     mem_mb = df.memory_usage(deep=True).sum() / (1024 * 1024)
     print(f"Memory footprint: {mem_mb:.2f} MB")

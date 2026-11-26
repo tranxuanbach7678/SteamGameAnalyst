@@ -1,4 +1,4 @@
-"""Language parsing and reproducible contrasts for the Q2/Q4 notebook analyses."""
+"""Language parsing and reproducible contrasts for the Q3/Q4 notebook analyses."""
 
 import ast
 import html

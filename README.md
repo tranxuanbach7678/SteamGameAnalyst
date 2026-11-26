@@ -9,9 +9,9 @@
 
 | Student ID | Full Name | Role & Question Ownership | Task Contribution |
 |:---|:---|:---|:---|
-| **2112xxxx** | [Họ và tên thành viên 1] | **Project Lead, Data Engineering**<br>• Owner Question 1 (Non-ML: Monetization, DLC & Engagement)<br>• Owner Question 2 (Non-ML: Cross-Platform Support & Market Reach) | • Raw data parser & header bug resolution (`src/data_loader.py`)<br>• EDA & Distribution analysis<br>• Implementation of Q1 (D2, D3, D4, D5) & Q2 (D3, D4, D5, D6) |
-| **2112xxxx** | [Họ và tên thành viên 2] | **Data Analyst, Statistical Modeling**<br>• Owner Question 3 (Non-ML: Community/Multiplayer Features & Peak CCU)<br>• Owner Question 4 (Non-ML: Storefront Description & Media Richness) | • Feature engineering module (`src/preprocessing.py`)<br>• Implementation of Q3 (D1, D2, D3, D4) & Q4 (D1, D3, D4, D6)<br>• Outlier audit and robustness checks |
-| **2112xxxx** | [Họ và tên thành viên 3] | **Machine Learning Engineer**<br>• Owner Question 5 (Non-ML: Launch Seasonality & Discoverability)<br>• Owner Question 6 (**ML Task**: Predicting High-Engagement Game Viability) | • Implementation of Q5 (D2, D3, D5, D6)<br>• Machine Learning workflow: Leakage prevention, Temporal Split, Pipeline, Tuning, Metrics, Error analysis, Permutation Importance |
+| **2112xxxx** | Võ Lê Gia Huy | **Data Engineering & Analysis**<br>• Owner Question 1 (Non-ML: Monetization, DLC & Engagement)<br>• Owner Question 2 (Non-ML: Community/Multiplayer Features & Peak CCU) | • Raw data parser & header bug resolution (`src/data_loader.py`)<br>• EDA & Distribution analysis<br>• Implementation of Q1 (D2, D3, D4, D5) & Q2 (D2, D3, D4, D5) |
+| **2112xxxx** | Lê Bảo Phúc | **Data Analyst, Statistical Modeling**<br>• Owner Question 3 (Non-ML: Cross-Platform Support & Steam Deck)<br>• Owner Question 4 (Non-ML: Text & Audio Localization) | • Feature engineering module (`src/preprocessing.py`, `src/research_analysis.py`)<br>• Implementation of Q3 (D2, D3, D4, D5, D6) & Q4 (D2, D3, D4, D5, D6)<br>• Outlier audit and robustness checks |
+| **2112xxxx** | Trần Xuân Bách | **Machine Learning Engineer**<br>• Owner Question 5 (Non-ML: Launch Seasonality & Discoverability)<br>• Owner Question 6 (**ML Task**: Predicting High-Engagement Game Viability) | • Implementation of Q5 (D2, D3, D5, D6)<br>• Machine Learning workflow: Leakage prevention, Temporal Split, Pipeline, Tuning, Metrics, Error analysis, Permutation Importance |
 
 ---
 
@@ -38,19 +38,19 @@
 Each question fulfills the required depth criteria specified in Sections 3.3 and 4.3 of the course syllabus.
 
 ### Non-ML Questions (Covering Depth Criteria D1 to D6)
-* **Question 1 (Member 1) [Criteria D2, D3, D4, D5]:**  
+* **Question 1 (Võ Lê Gia Huy) [Criteria D2, D3, D4, D5]:**  
   *How has the distribution of monetization models (Free-to-Play vs Traditional Paid vs Paid with DLC) evolved across 2010–2024, and how does combining paid models with DLC expansions affect both player engagement (median playtime) and player satisfaction (positive review ratio) after controlling for game genre?*
-* **Question 2 (Member 1) [Criteria D3, D4, D5, D6]:**  
-  *Is multi-platform support (Linux & Mac alongside Windows) associated with higher player satisfaction (positive review ratio) and international market reach, and does this hold across both indie and major publishers under different review threshold filters?*
-* **Question 3 (Member 2) [Criteria D1, D2, D3, D4, D5]:**  
+* **Question 2 (Võ Lê Gia Huy) [Criteria D2, D3, D4, D5]:**  
   *The Multiplayer Dilemma: Does integrating multiplayer and co-op modes pose a greater risk of failure ('Dead Game' with Peak CCU < 10) or unlock extreme breakout potential (90th percentile Peak CCU) compared to singleplayer titles across distinct price tiers?*
-* **Question 4 (Member 2) [Criteria D1, D3, D4, D6]:**  
-  *What is the relationship between storefront metadata richness (description word count, marketing media assets) and commercial visibility, and how robust is this effect across genres and outlier filtering regimes?*
-* **Question 5 (Member 3) [Criteria D2, D3, D5, D6]:**  
+* **Question 3 (Lê Bảo Phúc) [Criteria D2, D3, D4, D5, D6]:**  
+  *How did the 2022 Steam Deck release affect native Linux support rates and player engagement (median playtime & positive review ratio) for Linux-supported games before and after 2022?*
+* **Question 4 (Lê Bảo Phúc) [Criteria D2, D3, D4, D5, D6]:**  
+  *What jump in estimated owners and review volume does investing in text translation (Supported languages) and full audio localization (Full audio languages) deliver across story-heavy genres (RPG, Adventure) compared to action/casual genres?*
+* **Question 5 (Trần Xuân Bách) [Criteria D2, D3, D5, D6]:**  
   *Do games launched during peak seasonal Steam sales (Summer/Winter) suffer from discoverability cannibalization compared to off-peak launches, and has this trend intensified over the past decade?*
 
 ### Machine Learning Question
-* **Question 6 (Member 3) [Full ML Pipeline Requirements 1–6]:**  
+* **Question 6 (Trần Xuân Bách) [Full ML Pipeline Requirements 1–6]:**  
   *Can an indie game publisher predict whether a newly announced game will become a 'High-Engagement Success' (top 20% player engagement / recommendations) using exclusively pre-launch attributes available before release day?*
   * **Excluded Leaky Columns:** `Reviews`, `Positive`, `Negative`, `Recommendations`, `Score rank`, `Peak CCU`, `Average playtime forever`, `Median playtime forever`, `User score`, `Metacritic score`.
   * **Split Strategy:** Strict **Time-based split** (Train: games $\le$ 2021; Test: games 2022–2024) to emulate real-world forecasting.
