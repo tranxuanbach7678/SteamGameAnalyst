@@ -62,7 +62,7 @@ Mỗi câu hỏi đều đáp ứng đầy đủ các tiêu chí chiều sâu đ
 
 ## 4. Tóm Tắt Các Phát Hiện Chính
 
-1. **Chiến lược kiếm tiền & Mức độ gắn kết:** Game trả phí đạt tỷ lệ đánh giá tích cực trung vị cao hơn game miễn phí (+5.37 điểm %, $p < 0.001$), trong khi việc bổ sung DLC giúp tăng thời gian chơi trung vị từ 3.25 giờ lên 4.25 giờ (+30.8%, $p < 0.001$), đặc biệt rõ rệt ở thể loại RPG và Strategy.
+1. **Chiến lược kiếm tiền & Mức độ gắn kết:** Game trả phí đạt tỷ lệ đánh giá tích cực trung vị cao hơn game miễn phí (+5.38 điểm %, $p < 0.001$), trong khi việc bổ sung DLC giúp tăng thời gian chơi trung vị từ 3.25 giờ lên 4.25 giờ (+30.8%, $p < 0.001$), đặc biệt rõ rệt ở thể loại RPG và Strategy.
 2. **Nghịch lý Game chơi mạng:** Có tới 49.57% (Free) đến 59.70% (Budget <$10) game Multiplayer rơi vào ngưỡng "Dead Game" (Peak CCU < 10), nhưng ở nhóm dẫn đầu (phân vị thứ 90), game Multiplayer bứt phá gấp 11.5 lần (Free) đến 17.2 lần (Premium >$30) so với game Singleplayer.
 3. **Hỗ trợ Linux & Steam Deck:** Tỷ lệ game có bản build Native Linux không bùng nổ sau năm 2022 nhờ lớp tương thích Proton trên Steam Deck, nhưng nhóm game hỗ trợ Linux luôn duy trì mức thiện cảm đánh giá cao hơn từ +4.39 đến +5.86 điểm % sau khi chuẩn hóa theo phân khúc giá.
 4. **Khả năng dự báo thành công của game:** Pipeline Học máy sử dụng hoàn toàn dữ liệu tiền phát hành đạt PR-AUC 0.48 (vượt xa mức baseline 0.20), trong đó độ phủ bản địa hóa ngôn ngữ và các thẻ thể loại là những yếu tố dự báo hàng đầu.

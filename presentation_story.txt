@@ -9,7 +9,7 @@ Chủ đề xuyên suốt: Hành trình ra quyết định của một Studio/Nh
 
 1. CHƯƠNG 1: LÕI SẢN PHẨM & MÔ HÌNH KINH DOANH (3.5 phút — Võ Lê Gia Huy)
 - Q1 (Giá & DLC): Studio nên chọn Free-to-Play, Trả phí truyền thống hay Trả phí + DLC?
-  + Kết quả: Game trả phí được đánh giá tích cực cao hơn F2P (+5.37 điểm %). Bổ sung DLC tăng thời gian chơi trung vị +30.8% (đặc biệt ở RPG, Strategy) mà không làm giảm thiện cảm (>80%).
+  + Kết quả: Game trả phí được đánh giá tích cực cao hơn F2P (+5.38 điểm %). Bổ sung DLC tăng thời gian chơi trung vị +30.8% (đặc biệt ở RPG, Strategy) mà không làm giảm thiện cảm (>80%).
   + Kiểm chứng: Kiểm soát theo Thể loại (D4) + Bootstrap 95% CI & Mann-Whitney U (p < 0.001).
 - Q2 (Singleplayer vs Multiplayer): Làm Multiplayer có đáng đánh đổi chi phí server?
   + Kết quả: "Nghịch lý Game chơi mạng" — gần 60% game Multiplayer giá rẻ (<$10) rơi vào "Dead Game" (Peak CCU < 10), nhưng nhóm Top 10% (phân vị 90th) bứt phá gấp 11.5x (Free) đến 17.2x (Premium) so với Singleplayer.
