@@ -60,3 +60,6 @@ data/processed/*.pkl
 .DS_Store
 Thumbs.db
 
+# Course project specification PDF (exclude without blocking slides.pdf)
+CSC17104_2026_Final_Project.pdf
+
