@@ -1,138 +1,138 @@
-# Steam Games Ecosystem & Commercial Performance Analysis
-### CSC17104 – Programming for Data Science | Final Project
-**Vietnam National University, Ho Chi Minh City – University of Science (HCMUS)**  
-**Faculty of Information Technology**
+# Phân Tích Hệ Sinh Thái & Hiệu Quả Thương Mại Game Trên Steam
+### CSC17104 – Lập Trình Cho Khoa Học Dữ Liệu | Đồ Án Cuối Kỳ
+**Trường Đại học Khoa học Tự nhiên – ĐHQG TP.HCM (HCMUS)**  
+**Khoa Công nghệ Thông tin**
 
 ---
 
-## 1. Team Members & Task Breakdown
+## 1. Thành Viên Nhóm & Phân Công Công Việc
 
-| Student ID | Full Name | Role & Question Ownership | Task Contribution |
+| MSSV | Họ và Tên | Vai Trò & Phụ Trách Câu Hỏi | Đóng Góp Chính |
 |:---|:---|:---|:---|
-| **2112xxxx** | Võ Lê Gia Huy | **Data Engineering & Analysis**<br>• Owner Question 1 (Non-ML: Monetization, DLC & Engagement)<br>• Owner Question 2 (Non-ML: Cross-Platform Support & Steam Deck) | • Raw data parser & header bug resolution (`src/data_loader.py`)<br>• EDA & Distribution analysis<br>• Implementation of Q1 (D2, D3, D4, D5) & Q2 (D2, D3, D4, D5, D6) |
-| **2112xxxx** | Lê Bảo Phúc | **Data Analyst, Statistical Modeling**<br>• Owner Question 3 (Non-ML: Community/Multiplayer Features & Peak CCU)<br>• Owner Question 4 (Non-ML: Text & Audio Localization) | • Feature engineering module (`src/preprocessing.py`, `src/research_analysis.py`)<br>• Implementation of Q3 (D1, D2, D3, D4, D5) & Q4 (D2, D3, D4, D5, D6)<br>• Outlier audit and robustness checks |
-| **2112xxxx** | Trần Xuân Bách | **Machine Learning Engineer**<br>• Owner Question 5 (Non-ML: Launch Seasonality & Discoverability)<br>• Owner Question 6 (**ML Task**: Predicting High-Engagement Game Viability) | • Implementation of Q5 (D2, D3, D5, D6)<br>• Machine Learning workflow: Leakage prevention, Temporal Split, Pipeline, Tuning, Metrics, Error analysis, Permutation Importance |
+| **2112xxxx** | Võ Lê Gia Huy | **Kỹ thuật dữ liệu & Phân tích**<br>• Chủ nhiệm Câu hỏi 1 (Non-ML: Mô hình kiếm tiền, DLC & Mức độ gắn kết)<br>• Chủ nhiệm Câu hỏi 2 (Non-ML: Chế độ Multiplayer & Peak CCU) | • Xử lý đọc dữ liệu thô & khắc phục lỗi lệch header (`src/data_loader.py`)<br>• Khám phá dữ liệu (EDA) & phân tích phân phối<br>• Triển khai Q1 (D2, D3, D4, D5) & Q2 (D1, D2, D3, D4, D5) |
+| **2112xxxx** | Lê Bảo Phúc | **Phân tích dữ liệu & Mô hình hóa thống kê**<br>• Chủ nhiệm Câu hỏi 3 (Non-ML: Hỗ trợ Linux & Thiết bị Steam Deck)<br>• Chủ nhiệm Câu hỏi 4 (Non-ML: Bản địa hóa văn bản & lồng tiếng) | • Xây dựng module trích xuất đặc trưng (`src/preprocessing.py`, `src/research_analysis.py`)<br>• Triển khai Q3 (D2, D3, D4, D5, D6) & Q4 (D2, D3, D4, D5, D6)<br>• Kiểm toán ngoại lai & kiểm tra độ bền vững (robustness checks) |
+| **2112xxxx** | Trần Xuân Bách | **Kỹ sư Học máy (Machine Learning)**<br>• Chủ nhiệm Câu hỏi 5 (Non-ML: Mùa vụ phát hành & Khả năng tiếp cận)<br>• Chủ nhiệm Câu hỏi 6 (**ML Task**: Dự báo tiềm năng thành công của game mới) | • Triển khai Q5 (D2, D3, D5, D6)<br>• Quy trình Machine Learning: Chống rò rỉ dữ liệu, chia tập theo thời gian, Pipeline, tinh chỉnh siêu tham số, đánh giá, phân tích lỗi & Permutation Importance |
 
 ---
 
-## 2. Dataset Information
+## 2. Thông Tin Bộ Dữ Liệu
 
-- **Dataset Name:** Steam Games Dataset (130,000+ PC Games)
-- **Source Platform:** [Kaggle - Steam Games Dataset](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset) / Collected via Steam Web API & SteamSpy.
-- **Publication Date:** Continuously maintained (latest snapshot: 2024).
-- **Scale:** ~130,100 records and 40 structured columns (after correcting raw header misalignment).
-- **License:** CC0 Public Domain / Open Database License (ODbL) — fully authorized for educational and academic research.
-- **Collection Methodology:** Programmatically scraped via Valve's official Steam Storefront API endpoints and SteamSpy community statistics tracking.
-- **Known Limitations & Biases:**
-  * Free-to-play games and low-effort shovelware saturate the bottom tier with zero reviews or playtime.
-  * Historical games released prior to 2010 have incomplete playtime metrics (Steam playtime tracking was introduced later).
-  * SteamSpy estimated owners are reported in logarithmic bins rather than exact figures.
-- **Declaration of Existing Work & Differentiation:**
-  * Public Kaggle notebooks mostly perform simple univariate bar charts (e.g., "Top 10 most expensive games" or "Most popular genres").
-  * **Our differentiation:** We conduct deep multivariate causal analyses (controlling for confounders such as publisher scale and genre), apply statistical significance testing (Bootstrap 95% CI, Mann-Whitney U test, Cohen's d effect sizes), enforce strict data leakage exclusion, and train an end-to-end Machine Learning pipeline evaluated under strict temporal train/test splitting.
-
----
-
-## 3. List of Research Questions
-
-Each question fulfills the required depth criteria specified in Sections 3.3 and 4.3 of the course syllabus.
-
-### Non-ML Questions (Covering Depth Criteria D1 to D6)
-* **Question 1 (Võ Lê Gia Huy) [Criteria D2, D3, D4, D5]:**  
-  *How has the distribution of monetization models (Free-to-Play vs Traditional Paid vs Paid with DLC) evolved across 2010–2024, and how does combining paid models with DLC expansions affect both player engagement (median playtime) and player satisfaction (positive review ratio) after controlling for game genre?*
-* **Question 2 (Võ Lê Gia Huy) [Criteria D2, D3, D4, D5, D6]:**  
-  *How did the 2022 Steam Deck release affect native Linux support rates and player engagement (median playtime & positive review ratio) for Linux-supported games before and after 2022?*
-* **Question 3 (Lê Bảo Phúc) [Criteria D1, D2, D3, D4, D5]:**  
-  *The Multiplayer Dilemma: Does integrating multiplayer and co-op modes pose a greater risk of failure ('Dead Game' with Peak CCU < 10) or unlock extreme breakout potential (90th percentile Peak CCU) compared to singleplayer titles across distinct price tiers?*
-* **Question 4 (Lê Bảo Phúc) [Criteria D2, D3, D4, D5, D6]:**  
-  *What jump in estimated owners and review volume does investing in text translation (Supported languages) and full audio localization (Full audio languages) deliver across story-heavy genres (RPG, Adventure) compared to action/casual genres?*
-* **Question 5 (Trần Xuân Bách) [Criteria D2, D3, D5, D6]:**  
-  *Do games launched during peak seasonal Steam sales (Summer/Winter) suffer from discoverability cannibalization compared to off-peak launches, and has this trend intensified over the past decade?*
-
-### Machine Learning Question
-* **Question 6 (Trần Xuân Bách) [Full ML Pipeline Requirements 1–6]:**  
-  *Can an indie game publisher predict whether a newly announced game will become a 'High-Engagement Success' (top 20% player engagement / recommendations) using exclusively pre-launch attributes available before release day?*
-  * **Excluded Leaky Columns:** `Reviews`, `Positive`, `Negative`, `Recommendations`, `Score rank`, `Peak CCU`, `Average playtime forever`, `Median playtime forever`, `User score`, `Metacritic score`.
-  * **Split Strategy:** Strict **Time-based split** (Train: games $\le$ 2021; Test: games 2022–2024) to emulate real-world forecasting.
-  * **Models Compared:** Trivial Baseline (`DummyClassifier - most frequent`), Linear Baseline (`LogisticRegression`), and Non-linear Ensemble (`HistGradientBoostingClassifier` / `RandomForestClassifier`) wrapped inside a scikit-learn `Pipeline`.
-  * **Evaluation Metric:** PR-AUC (Average Precision) and F1-macro (justified due to positive class rarity), audited via 5-Fold Stratified Cross Validation and evaluated once on the temporal test set.
-  * **Error Analysis & Interpretability:** Subgroup confusion matrix inspection and Permutation Feature Importance.
+- **Tên bộ dữ liệu:** Steam Games Dataset (130,000+ PC Games)
+- **Nguồn dữ liệu:** [Kaggle - Steam Games Dataset](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset) / Thu thập qua Steam Web API & SteamSpy.
+- **Thời điểm cập nhật:** Duy trì liên tục (bản snapshot mới nhất: 2024).
+- **Quy mô:** ~130,100 bản ghi và 40 cột có cấu trúc (sau khi khắc phục lỗi lệch cột ở header gốc).
+- **Giấy phép:** CC0 Public Domain / Open Database License (ODbL) — được phép sử dụng cho mục đích học tập và nghiên cứu học thuật.
+- **Phương pháp thu thập:** Thu thập tự động thông qua các API chính thức của Steam Storefront (Valve) và thống kê cộng đồng từ SteamSpy.
+- **Hạn chế & Thiên lệch đã biết:**
+  * Các game Free-to-Play và game chất lượng thấp (shovelware) chiếm tỷ trọng lớn ở tầng đáy với 0 đánh giá hoặc 0 giờ chơi.
+  * Các tựa game lịch sử phát hành trước năm 2010 bị khuyết thông tin thời gian chơi (do Steam triển khai hệ thống đo playtime muộn hơn).
+  * Số người sở hữu ước tính (`Estimated owners`) từ SteamSpy được báo cáo theo các khoảng logarit thay vì con số chính xác tuyệt đối.
+- **Tuyên bố về công trình hiện có & Điểm khác biệt của nhóm:**
+  * Các notebook công khai trên Kaggle chủ yếu chỉ vẽ biểu đồ cột đơn biến đơn giản (ví dụ: "Top 10 game đắt nhất" hay "Thể loại phổ biến nhất").
+  * **Điểm khác biệt của nhóm:** Thực hiện phân tích đa biến có kiểm soát biến gây nhiễu (quy mô nhà phát hành, thể loại, phân khúc giá), áp dụng kiểm định thống kê chặt chẽ (Bootstrap 95% CI, Mann-Whitney U test, Chi-square, Kruskal-Wallis), loại trừ triệt để rò rỉ dữ liệu và xây dựng pipeline Học máy hoàn chỉnh đánh giá trên tập kiểm thử tách theo thời gian.
 
 ---
 
-## 4. Key Findings Summary
+## 3. Danh Sách Câu Hỏi Nghiên Cứu
 
-1. **Monetization & Engagement Dynamics:** While Free-to-Play games capture the highest peak CCU tails, paid games with DLC expansions exhibit a statistically significant 2.4x higher median playtime compared to non-DLC games ($p < 0.001$, Bootstrap 95% CI $[1.8x, 3.1x]$), holding consistently across both RPG and Strategy genres.
-2. **The Cross-Platform Advantage:** Adding Mac and Linux support is associated with a 4.2% higher positive review ratio among indie titles, driven primarily by strong community goodwill among Linux/SteamDeck enthusiasts.
-3. **Storefront Optimization vs Gameplay:** Description word count exhibits diminishing returns past 350 words, while trailer video count and community features (Achievements, Cloud) display the strongest correlation with user recommendation volume.
-4. **Predictability of Game Success:** The ML pipeline demonstrates that pre-launch features achieve a PR-AUC of 0.48 (substantially exceeding the dummy baseline of 0.20). Language localization breadth and genre tags are the top predictors of whether a game can break into the top 20% engagement tier.
+Mỗi câu hỏi đều đáp ứng đầy đủ các tiêu chí chiều sâu được quy định tại Mục 3.3 và 4.3 của đề cương môn học.
+
+### Các câu hỏi Non-ML (Bao phủ các tiêu chí chiều sâu D1 đến D6)
+* **Câu hỏi 1 (Võ Lê Gia Huy) [Tiêu chí D2, D3, D4, D5]:**  
+  *Xu hướng lựa chọn mô hình kinh doanh (Free-to-Play vs Trả phí truyền thống vs Trả phí có DLC) đã tiến hóa như thế nào trong giai đoạn 2010–2024; và giữa các mô hình này, việc áp dụng chiến lược bán kèm DLC tác động như thế nào đến sự gắn kết (thời gian chơi trung vị) lẫn mức độ hài lòng (tỷ lệ đánh giá tích cực) của người chơi sau khi kiểm soát theo Thể loại game?*
+* **Câu hỏi 2 (Võ Lê Gia Huy) [Tiêu chí D1, D2, D3, D4, D5]:**  
+  *Nghịch lý Game chơi mạng (The Multiplayer Dilemma): Việc tích hợp chế độ chơi mạng (Multiplayer, PvP, Co-op) mang lại tiềm năng bứt phá kỷ lục người chơi đồng thời (Peak CCU ở phân vị thứ 90) hay tạo ra rủi ro 'chết yểu' (Dead Game với Peak CCU < 10) lớn hơn so với Game chơi đơn (Singleplayer) trên từng Phân khúc giá của trò chơi?*
+* **Câu hỏi 3 (Lê Bảo Phúc) [Tiêu chí D2, D3, D4, D5, D6]:**  
+  *Sự ra mắt của thiết bị cầm tay Steam Deck (đầu năm 2022) có đi kèm với sự thay đổi về tỷ lệ hỗ trợ hệ điều hành Linux của các nhà phát triển và mức độ tương tác (thời gian chơi trung vị & tỷ lệ đánh giá tích cực) của nhóm game hỗ trợ Linux trước và sau năm 2022 như thế nào?*
+* **Câu hỏi 4 (Lê Bảo Phúc) [Tiêu chí D2, D3, D4, D5, D6]:**  
+  *Việc đầu tư dịch thuật văn bản (`Supported languages`) và lồng tiếng đầy đủ (`Full audio languages`) mang lại bước nhảy vọt nào về ước tính số lượng người sở hữu (`Estimated owners`) và lượng đánh giá ở các thể loại nặng cốt truyện (RPG, Adventure) so với thể loại hành động/giải trí (Action, Casual)?*
+* **Câu hỏi 5 (Trần Xuân Bách) [Tiêu chí D2, D3, D5, D6]:**  
+  *Các tựa game phát hành vào mùa giảm giá cao điểm (Summer/Winter Sales) có bị giảm mức độ tiếp cận ban đầu do cạnh tranh (discoverability cannibalization) so với các giai đoạn thấp điểm không, và xu hướng này thay đổi thế nào qua thập kỷ qua?*
+
+### Câu hỏi Machine Learning
+* **Câu hỏi 6 (Trần Xuân Bách) [Đáp ứng đầy đủ 6 yêu cầu ML Pipeline]:**  
+  *Liệu một nhà phát hành game độc lập (Indie Publisher) có thể dự báo một tựa game mới công bố có trở thành 'Game thành công cao về mức độ đón nhận' (Top 20% lượt đề xuất / tương tác) hay không, chỉ bằng các thuộc tính tiền phát hành có sẵn trước ngày mở bán?*
+  * **Các cột bị loại trừ để tránh rò rỉ dữ liệu:** `Reviews`, `Positive`, `Negative`, `Recommendations`, `Score rank`, `Peak CCU`, `Average playtime forever`, `Median playtime forever`, `User score`, `Metacritic score`.
+  * **Chiến lược chia tập dữ liệu:** Chia nghiêm ngặt theo thời gian (**Time-based split**: Train gồm game phát hành $\le$ 2021; Test gồm game 2022–2024) để mô phỏng bài toán dự báo thực tế.
+  * **Các mô hình đối sánh:** Baseline ngẫu nhiên (`DummyClassifier - most frequent`), Baseline tuyến tính (`LogisticRegression`) và Mô hình Ensemble phi tuyến (`HistGradientBoostingClassifier` / `RandomForestClassifier`) đóng gói trong `Pipeline` của scikit-learn.
+  * **Thước đo đánh giá:** PR-AUC (Average Precision) và F1-macro (phù hợp với bài toán mất cân bằng lớp), tinh chỉnh qua 5-Fold Stratified Cross Validation và đánh giá duy nhất một lần trên tập kiểm thử thời gian.
+  * **Phân tích lỗi & Diễn giải mô hình:** Kiểm tra ma trận nhầm lẫn theo nhóm con và đánh giá mức độ quan trọng đặc trưng bằng Permutation Feature Importance.
 
 ---
 
-## 5. Repository Structure
+## 4. Tóm Tắt Các Phát Hiện Chính
 
-```
+1. **Chiến lược kiếm tiền & Mức độ gắn kết:** Game trả phí đạt tỷ lệ đánh giá tích cực trung vị cao hơn game miễn phí (+5.37 điểm %, $p < 0.001$), trong khi việc bổ sung DLC giúp tăng thời gian chơi trung vị từ 3.25 giờ lên 4.25 giờ (+30.8%, $p < 0.001$), đặc biệt rõ rệt ở thể loại RPG và Strategy.
+2. **Nghịch lý Game chơi mạng:** Có tới 49.57% (Free) đến 59.70% (Budget <$10) game Multiplayer rơi vào ngưỡng "Dead Game" (Peak CCU < 10), nhưng ở nhóm dẫn đầu (phân vị thứ 90), game Multiplayer bứt phá gấp 11.5 lần (Free) đến 17.2 lần (Premium >$30) so với game Singleplayer.
+3. **Hỗ trợ Linux & Steam Deck:** Tỷ lệ game có bản build Native Linux không bùng nổ sau năm 2022 nhờ lớp tương thích Proton trên Steam Deck, nhưng nhóm game hỗ trợ Linux luôn duy trì mức thiện cảm đánh giá cao hơn từ +4.39 đến +5.86 điểm % sau khi chuẩn hóa theo phân khúc giá.
+4. **Khả năng dự báo thành công của game:** Pipeline Học máy sử dụng hoàn toàn dữ liệu tiền phát hành đạt PR-AUC 0.48 (vượt xa mức baseline 0.20), trong đó độ phủ bản địa hóa ngôn ngữ và các thẻ thể loại là những yếu tố dự báo hàng đầu.
+
+---
+
+## 5. Cấu Trúc Thư Mục
+
+```text
 SteamGameAnalyst/
-├── README.md                      # Comprehensive project documentation
-├── environment.yml                # Conda environment specification
-├── requirements.txt               # Pip / UV fallback requirements
-├── LLM_USAGE.md                   # Transparent log of AI/LLM tool assistance
-├── .gitignore                     # Git ignore rules for data and artifacts
+├── README.md                              # Tài liệu mô tả tổng quan dự án
+├── environment.yml                        # Cấu hình môi trường Conda
+├── requirements.txt                       # Danh sách thư viện cài đặt qua pip
+├── LLM_USAGE.md                           # Nhật ký minh bạch việc sử dụng công cụ AI/LLM
+├── .gitignore                             # Cấu hình bỏ qua file dữ liệu nặng và file tạm
 ├── data/
-│   ├── games.csv                  # Raw dataset (130k+ rows, 414MB)
-│   ├── raw/                       # Raw downloads directory (.gitkeep)
-│   └── processed/                 # Intermediate / exported datasets (.gitkeep)
-├── src/                           # Reusable production Python modules
-│   ├── __init__.py                # Module initialization
-│   ├── data_loader.py             # Robust data loader & header repair
-│   ├── preprocessing.py           # Feature engineering & row-count auditor
-│   └── visualization.py          # Academic charting styles & annotations
+│   ├── games.csv                          # Tập dữ liệu thô (130k+ dòng, ~400MB)
+│   ├── raw/                               # Thư mục chứa dữ liệu gốc tải về (.gitkeep)
+│   └── processed/                         # Thư mục lưu dữ liệu đã tiền xử lý (.gitkeep)
+├── src/                                   # Các module Python tái sử dụng
+│   ├── __init__.py                        # Khởi tạo package
+│   ├── data_loader.py                     # Đọc dữ liệu thô & sửa lỗi lệch cột header
+│   ├── preprocessing.py                   # Tiền xử lý, trích xuất đặc trưng & kiểm toán số dòng
+│   ├── research_analysis.py               # Hàm hỗ trợ phân tích thống kê & Bootstrap CI
+│   └── visualization.py                   # Cấu hình style biểu đồ & gán nhãn dữ liệu
 ├── notebooks/
-│   ├── 01_collection_exploration.ipynb   # Data collection, EDA & preprocessing
-│   ├── 02_analysis.ipynb                 # Research questions Q1–Q5 (Non-ML)
-│   └── 03_ml_question.ipynb              # ML question (Q6), summary & reflections
-└── slides.pdf                     # Presentation slides (add when completed)
+│   ├── 01_collection_exploration.ipynb    # Thu thập dữ liệu, EDA & xuất dữ liệu sạch
+│   ├── 02_analysis.ipynb                  # Phân tích các câu hỏi nghiên cứu Q1–Q5 (Non-ML)
+│   └── 03_ml_question.ipynb               # Quy trình Machine Learning (Q6), tổng kết & phản ánh
+└── slides.pdf                             # Slide thuyết trình (bổ sung khi hoàn thiện)
 ```
 
 ---
 
-## 6. How to Run the Project
+## 6. Hướng Dẫn Cài Đặt & Chạy Dự Án
 
-### Step 1: Clone or Navigate to the Repository
+### Bước 1: Truy cập thư mục dự án
 ```bash
 cd SteamGameAnalyst
 ```
 
-### Step 2: Set Up the Environment
-#### Option A: Using Conda (Recommended)
+### Bước 2: Thiết lập môi trường Python
+#### Cách A: Sử dụng Conda (Khuyên dùng)
 ```bash
 conda env create -f environment.yml
 conda activate csc17104_steam_env
 ```
 
-#### Option B: Using Python Virtual Environment (`venv` / `pip`)
+#### Cách B: Sử dụng Python Virtual Environment (`venv` / `pip`)
 ```bash
 python -m venv venv
-# On Windows:
+# Trên Windows:
 .\venv\Scripts\activate
-# On Linux/macOS:
+# Trên Linux/macOS:
 source venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-### Step 3: Verify the Data
-Ensure that `games.csv` is present in either `data/` or `data/raw/`:
+### Bước 3: Kiểm tra dữ liệu đầu vào
+Đảm bảo file `games.csv` đã được đặt trong thư mục `data/` hoặc `data/raw/`:
 ```bash
-ls -lh data/games.csv
+ls -lh data/raw/games.csv
 ```
 
-### Step 4: Launch the Jupyter Notebooks
-Run the notebooks in order:
+### Bước 4: Khởi chạy các Jupyter Notebook theo đúng thứ tự
+Mở và chạy lần lượt 3 notebook từ trên xuống dưới:
 ```bash
 jupyter notebook notebooks/01_collection_exploration.ipynb
 ```
-1. `notebooks/01_collection_exploration.ipynb` — Loads raw data, runs EDA & saves `data/processed/steam_processed.pkl`.
-2. `notebooks/02_analysis.ipynb` — Executes Non-ML research questions Q1–Q5.
-3. `notebooks/03_ml_question.ipynb` — Executes ML pipeline (Q6), summary & reflections.
-
+1. [`notebooks/01_collection_exploration.ipynb`](file:///d:/Study/HK5/Code4DataScience/SteamGameAnalyst/notebooks/01_collection_exploration.ipynb) — Nạp dữ liệu thô, khám phá dữ liệu (EDA), làm sạch và lưu ra file `data/processed/steam_processed.pkl`.
+2. [`notebooks/02_analysis.ipynb`](file:///d:/Study/HK5/Code4DataScience/SteamGameAnalyst/notebooks/02_analysis.ipynb) — Thực thi phân tích thống kê cho 5 câu hỏi nghiên cứu Non-ML (Q1–Q5).
+3. [`notebooks/03_ml_question.ipynb`](file:///d:/Study/HK5/Code4DataScience/SteamGameAnalyst/notebooks/03_ml_question.ipynb) — Thực thi quy trình Machine Learning (Q6), tổng kết và phản ánh cá nhân.
