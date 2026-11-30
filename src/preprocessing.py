@@ -100,7 +100,9 @@ def clean_steam_types(df: pd.DataFrame) -> pd.DataFrame:
 
     # Parse Release date
     if 'Release date' in clean_df.columns:
-        clean_df['Parsed_Release_Date'] = pd.to_datetime(clean_df['Release date'], errors='coerce')
+        clean_df['Parsed_Release_Date'] = pd.to_datetime(
+            clean_df['Release date'], format='mixed', errors='coerce'
+        )
 
     return clean_df
 

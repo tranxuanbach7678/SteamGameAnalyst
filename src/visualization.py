@@ -41,6 +41,6 @@ def annotate_bars(ax, fmt: str = '{:.1f}', padding: int = 3):
                     xytext=(0, padding),
                     textcoords='offset points',
                     fontsize=9,
-                    fontweight='semibold'
+                    fontweight='bold'
                 )
 

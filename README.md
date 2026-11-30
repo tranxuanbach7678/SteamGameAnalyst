@@ -19,9 +19,9 @@
 
 - **Dataset Name:** Steam Games Dataset (130,000+ PC Games)
 - **Source Platform:** [Kaggle - Steam Games Dataset](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset) / Collected via Steam Web API & SteamSpy.
-- **Publication Date:** Continuously maintained (latest snapshot: 2024).
-- **Scale:** ~130,100 records and 40 structured columns (after correcting raw header misalignment).
-- **License:** CC0 Public Domain / Open Database License (ODbL) — fully authorized for educational and academic research.
+- **Publication Date:** Continuously maintained (snapshot includes releases up to 2026; analysis scope filtered to 2000–2024).
+- **Scale:** 125,855 raw records and 40 structured columns after correcting header misalignment; 97,452 records retained after preprocessing for 2000–2024.
+- **License:** MIT License — fully authorized for educational and academic research.
 - **Collection Methodology:** Programmatically scraped via Valve's official Steam Storefront API endpoints and SteamSpy community statistics tracking.
 - **Known Limitations & Biases:**
   * Free-to-play games and low-effort shovelware saturate the bottom tier with zero reviews or playtime.
