@@ -9,8 +9,8 @@
 
 | Student ID | Full Name | Role & Question Ownership | Task Contribution |
 |:---|:---|:---|:---|
-| **2112xxxx** | Võ Lê Gia Huy | **Data Engineering & Analysis**<br>• Owner Question 1 (Non-ML: Monetization, DLC & Engagement)<br>• Owner Question 2 (Non-ML: Community/Multiplayer Features & Peak CCU) | • Raw data parser & header bug resolution (`src/data_loader.py`)<br>• EDA & Distribution analysis<br>• Implementation of Q1 (D2, D3, D4, D5) & Q2 (D2, D3, D4, D5) |
-| **2112xxxx** | Lê Bảo Phúc | **Data Analyst, Statistical Modeling**<br>• Owner Question 3 (Non-ML: Cross-Platform Support & Steam Deck)<br>• Owner Question 4 (Non-ML: Text & Audio Localization) | • Feature engineering module (`src/preprocessing.py`, `src/research_analysis.py`)<br>• Implementation of Q3 (D2, D3, D4, D5, D6) & Q4 (D2, D3, D4, D5, D6)<br>• Outlier audit and robustness checks |
+| **2112xxxx** | Võ Lê Gia Huy | **Data Engineering & Analysis**<br>• Owner Question 1 (Non-ML: Monetization, DLC & Engagement)<br>• Owner Question 2 (Non-ML: Cross-Platform Support & Steam Deck) | • Raw data parser & header bug resolution (`src/data_loader.py`)<br>• EDA & Distribution analysis<br>• Implementation of Q1 (D2, D3, D4, D5) & Q2 (D2, D3, D4, D5, D6) |
+| **2112xxxx** | Lê Bảo Phúc | **Data Analyst, Statistical Modeling**<br>• Owner Question 3 (Non-ML: Community/Multiplayer Features & Peak CCU)<br>• Owner Question 4 (Non-ML: Text & Audio Localization) | • Feature engineering module (`src/preprocessing.py`, `src/research_analysis.py`)<br>• Implementation of Q3 (D1, D2, D3, D4, D5) & Q4 (D2, D3, D4, D5, D6)<br>• Outlier audit and robustness checks |
 | **2112xxxx** | Trần Xuân Bách | **Machine Learning Engineer**<br>• Owner Question 5 (Non-ML: Launch Seasonality & Discoverability)<br>• Owner Question 6 (**ML Task**: Predicting High-Engagement Game Viability) | • Implementation of Q5 (D2, D3, D5, D6)<br>• Machine Learning workflow: Leakage prevention, Temporal Split, Pipeline, Tuning, Metrics, Error analysis, Permutation Importance |
 
 ---
@@ -40,10 +40,10 @@ Each question fulfills the required depth criteria specified in Sections 3.3 and
 ### Non-ML Questions (Covering Depth Criteria D1 to D6)
 * **Question 1 (Võ Lê Gia Huy) [Criteria D2, D3, D4, D5]:**  
   *How has the distribution of monetization models (Free-to-Play vs Traditional Paid vs Paid with DLC) evolved across 2010–2024, and how does combining paid models with DLC expansions affect both player engagement (median playtime) and player satisfaction (positive review ratio) after controlling for game genre?*
-* **Question 2 (Võ Lê Gia Huy) [Criteria D2, D3, D4, D5]:**  
-  *The Multiplayer Dilemma: Does integrating multiplayer and co-op modes pose a greater risk of failure ('Dead Game' with Peak CCU < 10) or unlock extreme breakout potential (90th percentile Peak CCU) compared to singleplayer titles across distinct price tiers?*
-* **Question 3 (Lê Bảo Phúc) [Criteria D2, D3, D4, D5, D6]:**  
+* **Question 2 (Võ Lê Gia Huy) [Criteria D2, D3, D4, D5, D6]:**  
   *How did the 2022 Steam Deck release affect native Linux support rates and player engagement (median playtime & positive review ratio) for Linux-supported games before and after 2022?*
+* **Question 3 (Lê Bảo Phúc) [Criteria D1, D2, D3, D4, D5]:**  
+  *The Multiplayer Dilemma: Does integrating multiplayer and co-op modes pose a greater risk of failure ('Dead Game' with Peak CCU < 10) or unlock extreme breakout potential (90th percentile Peak CCU) compared to singleplayer titles across distinct price tiers?*
 * **Question 4 (Lê Bảo Phúc) [Criteria D2, D3, D4, D5, D6]:**  
   *What jump in estimated owners and review volume does investing in text translation (Supported languages) and full audio localization (Full audio languages) deliver across story-heavy genres (RPG, Adventure) compared to action/casual genres?*
 * **Question 5 (Trần Xuân Bách) [Criteria D2, D3, D5, D6]:**  
