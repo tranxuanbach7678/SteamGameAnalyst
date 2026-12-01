@@ -1,16 +1,10 @@
-"""
-Data loader module for the Steam Games Dataset.
-Handles robust path resolution, raw CSV parsing anomaly detection and correction.
-Course: CSC17104 - Programming for Data Science, HCMUS.
-"""
+"""Module đọc dữ liệu gốc cho đồ án phân tích Steam Games."""
 
-import os
 from pathlib import Path
 import pandas as pd
 
-# The raw Steam Games CSV has 40 values per row, but the original header merged
-# 'Discount' and 'DLC count' into 'DiscountDLC count' (resulting in only 39 headers).
-# Passing this standardized 40-column list restores perfect column alignment.
+# File CSV gốc có 40 giá trị mỗi dòng nhưng dòng tiêu đề bị dính 'DiscountDLC count' (chỉ còn 39 cột).
+# Khai báo lại danh sách 40 tên cột chuẩn để đọc đúng vị trí dữ liệu.
 CORRECTED_COLUMNS = [
     'AppID', 'Name', 'Release date', 'Estimated owners', 'Peak CCU',
     'Required age', 'Price', 'Discount', 'DLC count', 'About the game',
@@ -24,11 +18,8 @@ CORRECTED_COLUMNS = [
 ]
 
 
-def find_data_file(filename: str = 'games.csv') -> str:
-    """
-    Search across potential relative paths to locate the dataset file.
-    Works whether running from the repository root, src/, or notebooks/.
-    """
+def find_data_file(filename='games.csv'):
+    """Tìm đường dẫn file dữ liệu từ thư mục gốc hoặc thư mục notebooks."""
     candidates = [
         Path(filename),
         Path('data') / filename,
@@ -37,49 +28,27 @@ def find_data_file(filename: str = 'games.csv') -> str:
         Path('..') / 'data' / 'raw' / filename,
         Path('SteamGameAnalyst') / 'data' / filename,
         Path('SteamGameAnalyst') / 'data' / 'raw' / filename,
-        Path('..') / 'SteamGameAnalyst' / 'data' / filename,
     ]
-    for p in candidates:
-        if p.exists() and p.is_file():
-            return str(p.resolve())
-    raise FileNotFoundError(
-        f"Could not locate '{filename}' in standard data folders. "
-        "Please ensure the dataset is placed under data/ or data/raw/."
-    )
+    for path in candidates:
+        if path.exists() and path.is_file():
+            return str(path.resolve())
+    raise FileNotFoundError(f"Không tìm thấy file '{filename}' trong thư mục data/.")
 
 
-def load_steam_raw_data(data_path: str = None, nrows: int = None, low_memory: bool = False) -> pd.DataFrame:
-    """
-    Load raw Steam Games CSV into a pandas DataFrame with corrected header mapping.
-
-    Parameters:
-    -----------
-    data_path : str, optional
-        Explicit path to the CSV file. If None, automatically searches candidate folders.
-    nrows : int, optional
-        Number of rows to read (useful for rapid exploration / testing).
-    low_memory : bool, default False
-        Passed to pd.read_csv.
-
-    Returns:
-    --------
-    pd.DataFrame : Cleanly loaded DataFrame with 40 aligned columns.
-    """
+def load_steam_raw_data(data_path=None, nrows=None):
+    """Đọc file games.csv với danh sách 40 cột đã sửa lệch header."""
     if data_path is None:
         data_path = find_data_file('games.csv')
 
-    print(f"Loading Steam Games dataset from: {data_path}")
+    print(f"Đang đọc dữ liệu từ: {data_path}")
     df = pd.read_csv(
         data_path,
         names=CORRECTED_COLUMNS,
         header=0,
         nrows=nrows,
-        low_memory=low_memory,
+        low_memory=False,
         encoding='utf-8'
     )
-    assert df['AppID'].notna().all(), "AppID thiếu: file có thể lệch cột"
-    print(f"Successfully loaded {len(df):,} rows and {df.shape[1]} columns.")
-    mem_mb = df.memory_usage(deep=True).sum() / (1024 * 1024)
-    print(f"Memory footprint: {mem_mb:.2f} MB")
+    assert df['AppID'].notna().all(), "Lỗi: Cột AppID bị thiếu, kiểm tra lại cấu trúc cột CSV."
+    print(f"Đã tải {len(df):,} dòng và {df.shape[1]} cột.")
     return df
-

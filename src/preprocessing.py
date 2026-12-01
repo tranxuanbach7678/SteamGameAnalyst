@@ -1,83 +1,69 @@
-"""
-Preprocessing and feature engineering module for Steam Games Dataset.
-Includes auditing functions to verify and report row counts after every transformation.
-Course: CSC17104 - Programming for Data Science, HCMUS.
-"""
+"""Các hàm làm sạch dữ liệu, kiểm tra số dòng và tạo biến mới."""
 
 import re
-import pandas as pd
 import numpy as np
+import pandas as pd
 
-# Bộ khóa định danh nội dung trò chơi (dùng để phát hiện bản sao thừa khác AppID)
+# Bộ cột dùng để kiểm tra game bị nhân bản thành nhiều AppID khác nhau
 GAME_IDENTITY_KEY = ['Name', 'Release date', 'Developers', 'Price']
 
 
-def filter_with_audit(df: pd.DataFrame, condition: pd.Series, step_name: str) -> pd.DataFrame:
-    """
-    Filters a DataFrame while auditing and reporting row counts.
-    Strictly satisfies Section 3.4 rubric requirement:
-    'After every step that changes the data (filtering, merging, dropping),
-    check and report the row count and explain any change.'
-    """
+def filter_with_audit(df, condition, step_name):
+    """Lọc DataFrame theo điều kiện và in số dòng trước/sau khi lọc."""
     n_before = len(df)
     filtered_df = df[condition].copy()
     n_after = len(filtered_df)
     n_dropped = n_before - n_after
 
-    print(f"=== [DATA AUDIT] {step_name} ===")
+    print(f"[Kiểm tra dữ liệu] {step_name}")
     if n_before == 0:
-        print("  ⚠️ DataFrame đầu vào rỗng (0 dòng), không có gì để lọc.\n")
+        print("  DataFrame đầu vào rỗng (0 dòng).\n")
         return filtered_df
-    print(f"  Rows before  : {n_before:,}")
-    print(f"  Rows after   : {n_after:,}")
-    print(f"  Rows removed : {n_dropped:,} ({n_dropped / n_before * 100:.2f}%)")
-    print(f"  Rows retained: {n_after / n_before * 100:.2f}%")
-    if n_after == 0:
-        print("  ⚠️ CẢNH BÁO: bộ lọc loại bỏ toàn bộ dữ liệu!")
-    print()
+
+    pct_dropped = n_dropped / n_before * 100
+    pct_retained = n_after / n_before * 100
+    print(f"  Số dòng trước khi lọc : {n_before:,}")
+    print(f"  Số dòng sau khi lọc   : {n_after:,} (giữ lại {pct_retained:.2f}%)")
+    print(f"  Số dòng đã loại bỏ    : {n_dropped:,} ({pct_dropped:.2f}%)\n")
     return filtered_df
 
 
-def drop_columns_with_audit(df: pd.DataFrame, cols: list, reason: str) -> pd.DataFrame:
-    """
-    Drops specified columns while auditing shape and missingness percentage.
-    """
-    cols = [c for c in cols if c in df.columns]
-    print(f"=== [DATA AUDIT] Drop cột: {reason} ===")
-    print(f"  Shape trước: {df.shape}")
-    for c in cols:
-        print(f"  - {c:<22} null {df[c].isna().mean()*100:6.2f}%")
-    out = df.drop(columns=cols)
-    print(f"  Shape sau  : {out.shape} (bỏ {len(cols)} cột)\n")
+def drop_columns_with_audit(df, cols, reason):
+    """Xóa các cột không cần thiết và in tỷ lệ khuyết của từng cột."""
+    valid_cols = [c for c in cols if c in df.columns]
+    print(f"[Kiểm tra dữ liệu] Xóa cột ({reason})")
+    print(f"  Kích thước trước: {df.shape}")
+    for c in valid_cols:
+        null_pct = df[c].isna().mean() * 100
+        print(f"  - {c:<22}: khuyết {null_pct:6.2f}%")
+    out = df.drop(columns=valid_cols)
+    print(f"  Kích thước sau  : {out.shape} (đã bỏ {len(valid_cols)} cột)\n")
     return out
 
 
-def parse_owner_midpoint(owner_series: pd.Series) -> pd.Series:
-    """
-    Convert SteamSpy 'min - max' owners string into estimated numerical midpoint.
-    e.g., '20000 - 50000' -> 35000. '0 - 0' represents unmeasured/missing -> NaN.
-    """
-    def _parse_single(val):
+def parse_owner_midpoint(owner_series):
+    """Chuyển chuỗi khoảng sở hữu (ví dụ '20000 - 50000') thành trung điểm số (35000)."""
+    def parse_one(val):
         if pd.isna(val) or not isinstance(val, str):
             return np.nan
         nums = re.findall(r'\d+', val.replace(',', ''))
         if len(nums) == 2:
-            lo, hi = int(nums[0]), int(nums[1])
-            return np.nan if (lo == 0 and hi == 0) else (lo + hi) / 2.0
-        elif len(nums) == 1:
+            low = int(nums[0])
+            high = int(nums[1])
+            if low == 0 and high == 0:
+                return np.nan
+            return (low + high) / 2.0
+        if len(nums) == 1:
             return float(nums[0])
         return np.nan
 
-    return owner_series.apply(_parse_single)
+    return owner_series.apply(parse_one)
 
 
-def clean_steam_types(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Clean data types for raw columns in Steam games DataFrame.
-    """
+def clean_steam_types(df):
+    """Chuyển đổi kiểu dữ liệu số, ngày tháng và xử lý giá trị 0 mang nghĩa thiếu."""
     clean_df = df.copy()
 
-    # Convert numeric fields
     numeric_cols = [
         'Price', 'Discount', 'DLC count', 'Required age', 'Peak CCU',
         'Metacritic score', 'User score', 'Positive', 'Negative',
@@ -86,51 +72,64 @@ def clean_steam_types(df: pd.DataFrame) -> pd.DataFrame:
     ]
     for col in numeric_cols:
         if col in clean_df.columns:
-            clean_df[col] = pd.to_numeric(clean_df[col], errors='coerce').fillna(0) # chuyến giá trị về dạng số, gặp chữ thì chuyền về NAN, fill các NAN bằng 0
+            clean_df[col] = pd.to_numeric(clean_df[col], errors='coerce').fillna(0)
 
-    # Đổi 0 thành NaN cho các cột điểm số
+    # Điểm bằng 0 ở Metacritic và User score nghĩa là chưa có đánh giá -> đổi thành NaN
     for score_col in ['Metacritic score', 'User score']:
         if score_col in clean_df.columns:
             clean_df[score_col] = clean_df[score_col].replace(0, np.nan)
 
-    # Boolean platform support
-    # for col in ['Windows', 'Mac', 'Linux']:
-    #     if col in clean_df.columns:
-    #         clean_df[col] = clean_df[col].astype(str).str.lower().isin(['true', '1', 't'])
-
-    # Parse Release date
     if 'Release date' in clean_df.columns:
-        clean_df['Parsed_Release_Date'] = pd.to_datetime(
-            clean_df['Release date'], format='mixed', errors='coerce'
-        )
+        clean_df['Parsed_Release_Date'] = pd.to_datetime(clean_df['Release date'], errors='coerce')
 
     return clean_df
 
 
-def extract_derived_features(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Derive high-value domain variables for data analysis (Criteria D3).
-    """
+def count_words(text):
+    """Đếm số từ trong phần mô tả game; trả về NaN nếu chuỗi rỗng."""
+    if pd.isna(text):
+        return np.nan
+    clean_text = str(text).strip()
+    if clean_text == '':
+        return np.nan
+    return len(clean_text.split())
+
+
+def count_supported_languages(val):
+    """Đếm số ngôn ngữ hỗ trợ từ chuỗi dạng "['English', 'French']"; trả về NaN nếu thiếu."""
+    if pd.isna(val):
+        return np.nan
+    text = str(val).strip()
+    if text in ('', '[]'):
+        return np.nan
+    items = re.findall(r"'([^']*)'", text)
+    if len(items) > 0:
+        return len(items)
+    return 1
+
+
+def extract_derived_features(df):
+    """Tạo các cột đặc trưng mới phục vụ phân tích Q1-Q6."""
     out = df.copy()
 
-    # Date temporal features (D2)
+    # 1. Biến thời gian
     if 'Parsed_Release_Date' in out.columns:
         out['Release_Year'] = out['Parsed_Release_Date'].dt.year
         out['Release_Month'] = out['Parsed_Release_Date'].dt.month
         out['Release_Quarter'] = out['Parsed_Release_Date'].dt.to_period('Q').astype(str)
 
-    # Monetary and Business models (D3)
+    # 2. Biến giá bán và DLC
     out['Is_Free'] = out['Price'] == 0.0
     out['Has_DLC'] = out['DLC count'] > 0
-    out['Price_Outlier'] = out['Price'] > 100.0  # Cờ ngoại lai giá cực đoan (> $100)
-    out['Log_Price'] = np.log1p(out['Price'])    # Biến đổi Log nén thang đo
+    out['Price_Outlier'] = out['Price'] > 100.0
+    out['Log_Price'] = np.log1p(out['Price'])
     out['Price_Tier'] = pd.cut(
         out['Price'],
         bins=[-0.01, 0, 9.99, 29.99, float('inf')],
         labels=['Free', 'Budget (<$10)', 'Mid-tier ($10-$30)', 'Premium (>$30)']
     )
 
-    # Review reception metrics (D3)
+    # 3. Biến đánh giá của người chơi
     out['Total_Reviews'] = out['Positive'] + out['Negative']
     out['Positive_Review_Ratio'] = np.where(
         out['Total_Reviews'] > 0,
@@ -138,47 +137,39 @@ def extract_derived_features(df: pd.DataFrame) -> pd.DataFrame:
         np.nan
     )
 
-    # Playtime engagement (D3)
-    out['Playtime_Hours'] = (out['Median playtime forever'] / 60.0).where(out['Median playtime forever'] > 0)
+    # 4. Thời gian chơi (0 phút trên SteamSpy là chưa đo được -> gán NaN)
     out['Has_Playtime_Data'] = out['Median playtime forever'] > 0
+    out['Playtime_Hours'] = np.where(
+        out['Median playtime forever'] > 0,
+        out['Median playtime forever'] / 60.0,
+        np.nan
+    )
 
-    # Cross-platform support tier (D3, D4)
-    out['Platform_Count'] = out['Windows'].astype(int) + out['Mac'].astype(int) + out['Linux'].astype(int)
+    # 5. Số nền tảng hệ điều hành hỗ trợ
+    out['Platform_Count'] = (
+        out['Windows'].astype(int) + out['Mac'].astype(int) + out['Linux'].astype(int)
+    )
     out['Platform_Category'] = np.select(
-        [
-            out['Platform_Count'] == 1,
-            out['Platform_Count'] == 2,
-            out['Platform_Count'] == 3
-        ],
+        [out['Platform_Count'] == 1, out['Platform_Count'] == 2, out['Platform_Count'] == 3],
         ['Single-Platform', 'Dual-Platform', 'All-Three Platforms'],
         default='Unknown'
     )
 
-    # Estimated owners midpoint (D3)
+    # 6. Ước tính số người sở hữu (Owners)
     if 'Estimated owners' in out.columns:
         out['Estimated_Owners_Midpoint'] = parse_owner_midpoint(out['Estimated owners'])
         out['Has_Owner_Data'] = out['Estimated_Owners_Midpoint'].notna()
 
-    # Description length (word count) (D3)
-    if 'About the game' in out.columns: # cùng logic: thiếu mô tả ≠ mô tả 0 từ
-        out['Description_Word_Count'] = out['About the game'].apply(
-            lambda t: np.nan if pd.isna(t) or not str(t).strip() else len(str(t).split()))
+    # 7. Độ dài mô tả, số ngôn ngữ và cờ bản chơi thử (Demo/Playtest/Beta)
+    if 'About the game' in out.columns:
+        out['Description_Word_Count'] = out['About the game'].apply(count_words)
 
-    # Supported language count (D3)
-    def _count_languages(s):
-        if pd.isna(s) or s.strip() in ('', '[]'):
-            return np.nan                      # thiếu dữ liệu, không phải 0 hay 1
-        items = re.findall(r"'([^']*)'", s)
-        return len(items) if items else 1
-    
     if 'Supported languages' in out.columns:
-        out['Language_Count'] = out['Supported languages'].apply(_count_languages)
+        out['Language_Count'] = out['Supported languages'].apply(count_supported_languages)
 
-    # Demo, Playtest, or Beta flag (D3)
     if 'Name' in out.columns:
         out['Is_Demo_Like'] = out['Name'].astype(str).str.contains(
             r'\b(?:demo|playtest|beta)\b', case=False, na=False
         )
 
     return out
-

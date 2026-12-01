@@ -1,46 +1,30 @@
-"""
-Visualization helpers for the Steam Games project.
-Ensures charts comply with Section 3.4 rubric:
-'At least two well-labelled plots (title, axes, units, legend).'
-Course: CSC17104 - Programming for Data Science, HCMUS.
-"""
+"""Các hàm thiết lập giao diện biểu đồ dùng chung."""
 
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
 
 def setup_plot_theme():
-    """
-    Apply a consistent, clean, high-contrast academic aesthetic.
-    """
+    """Thiết lập phông chữ và lưới mặc định cho biểu đồ."""
     sns.set_theme(style="whitegrid", font_scale=1.05)
-    plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial', 'Helvetica']
-    plt.rcParams['axes.edgecolor'] = '#cccccc'
-    plt.rcParams['axes.linewidth'] = 0.8
-    plt.rcParams['figure.titlesize'] = 14
-    plt.rcParams['axes.titlesize'] = 13
-    plt.rcParams['axes.labelsize'] = 11
-    plt.rcParams['xtick.labelsize'] = 10
-    plt.rcParams['ytick.labelsize'] = 10
-    plt.rcParams['legend.fontsize'] = 10
-    plt.rcParams['figure.autolayout'] = True
+    plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial']
+    plt.rcParams['axes.titlesize'] = 12
+    plt.rcParams['axes.labelsize'] = 10.5
 
 
-def annotate_bars(ax, fmt: str = '{:.1f}', padding: int = 3):
-    """
-    Add numeric data labels directly above bar chart patches.
-    """
-    for p in ax.patches:
-        height = p.get_height()
-        if height is not None and not (height != height):  # check not nan
-            if abs(height) > 0.001:
-                ax.annotate(
-                    fmt.format(height),
-                    (p.get_x() + p.get_width() / 2., height),
-                    ha='center', va='bottom',
-                    xytext=(0, padding),
-                    textcoords='offset points',
-                    fontsize=9,
-                    fontweight='bold'
-                )
-
+def annotate_bars(ax, fmt='{:.1f}', padding=3):
+    """Ghi giá trị số lên trên đầu mỗi cột của biểu đồ cột."""
+    for bar in ax.patches:
+        height = bar.get_height()
+        if pd.notna(height) and abs(height) > 0.001:
+            x_pos = bar.get_x() + bar.get_width() / 2.0
+            ax.annotate(
+                fmt.format(height),
+                (x_pos, height),
+                ha='center',
+                va='bottom',
+                xytext=(0, padding),
+                textcoords='offset points',
+                fontsize=9
+            )
