@@ -13,18 +13,23 @@ def setup_plot_theme():
     plt.rcParams['axes.labelsize'] = 10.5
 
 
-def annotate_bars(ax, fmt='{:.1f}', padding=3):
-    """Ghi giá trị số lên trên đầu mỗi cột của biểu đồ cột."""
+def annotate_bars(ax, fmt='{:.1f}', padding=3, orient='v'):
+    """Ghi giá trị số lên đầu mỗi cột (dọc 'v' hoặc ngang 'h') của biểu đồ cột."""
     for bar in ax.patches:
-        height = bar.get_height()
-        if pd.notna(height) and abs(height) > 0.001:
-            x_pos = bar.get_x() + bar.get_width() / 2.0
-            ax.annotate(
-                fmt.format(height),
-                (x_pos, height),
-                ha='center',
-                va='bottom',
-                xytext=(0, padding),
-                textcoords='offset points',
-                fontsize=9
-            )
+        val = bar.get_width() if orient == 'h' else bar.get_height()
+        if not (pd.notna(val) and abs(val) > 0.001):
+            continue
+        pos = (
+            (val, bar.get_y() + bar.get_height() / 2.0)
+            if orient == 'h'
+            else (bar.get_x() + bar.get_width() / 2.0, val)
+        )
+        ax.annotate(
+            fmt.format(val),
+            pos,
+            ha='left' if orient == 'h' else 'center',
+            va='center' if orient == 'h' else 'bottom',
+            xytext=(padding, 0) if orient == 'h' else (0, padding),
+            textcoords='offset points',
+            fontsize=9
+        )
