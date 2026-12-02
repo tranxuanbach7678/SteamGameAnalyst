@@ -1,4 +1,4 @@
-# Phân Tích Hệ Sinh Thái & Hiệu Quả Thương Mại Game Trên Steam
+# Phân Tích Hệ Sinh Thái Game Trên Steam
 ### CSC17104 – Lập Trình Cho Khoa Học Dữ Liệu | Đồ Án Cuối Kỳ
 **Trường Đại học Khoa học Tự nhiên – ĐHQG TP.HCM (HCMUS)**  
 **Khoa Công nghệ Thông tin**
