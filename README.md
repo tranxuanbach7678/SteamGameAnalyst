@@ -17,10 +17,10 @@
 
 ## 2. Thông Tin Bộ Dữ Liệu
 
-- **Tên bộ dữ liệu:** Steam Games Dataset (130,000+ PC Games)
+- **Tên bộ dữ liệu:** Steam Games Dataset (125,000+ PC Games)
 - **Nguồn dữ liệu:** [Kaggle - Steam Games Dataset](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset) / Thu thập qua Steam Web API & SteamSpy.
 - **Thời điểm cập nhật:** Duy trì liên tục (bản snapshot bao gồm các phát hành đến năm 2026; phạm vi phân tích lọc trong giai đoạn 2000–2024).
-- **Quy mô:** `130,100` bản ghi thô và `40` cột có cấu trúc (sau khi khắc phục lỗi dính tên cột `'DiscountDLC count'` ở header gốc); giữ lại `97,452` bản ghi sau tiền xử lý và khử trùng lặp cho giai đoạn `2000–2024`.
+- **Quy mô:** `125,855` bản ghi thô và `40` cột có cấu trúc (sau khi khắc phục lỗi dính tên cột `'DiscountDLC count'` ở header gốc); giữ lại `97,452` bản ghi sau tiền xử lý và khử trùng lặp cho giai đoạn `2000–2024`.
 - **Giấy phép:** MIT License — được phép sử dụng cho mục đích học tập và nghiên cứu học thuật.
 - **Phương pháp thu thập:** Thu thập tự động thông qua các API công khai của Steam Storefront (Valve) và thống kê cộng đồng từ SteamSpy.
 - **Hạn chế & Thiên lệch đã biết:**
@@ -78,7 +78,7 @@ SteamGameAnalyst/
 ├── LLM_USAGE.md                           # Nhật ký minh bạch việc sử dụng công cụ AI/LLM
 ├── .gitignore                             # Cấu hình bỏ qua file dữ liệu nặng và file tạm
 ├── data/
-│   ├── games.csv                          # Tập dữ liệu thô (130k+ dòng, ~400MB)
+│   ├── games.csv                          # Tập dữ liệu thô (125k+ dòng, ~400MB)
 │   ├── raw/                               # Thư mục chứa dữ liệu gốc tải về (.gitkeep)
 │   └── processed/                         # Thư mục lưu dữ liệu đã tiền xử lý (.gitkeep)
 ├── src/                                   # Các module Python tái sử dụng
